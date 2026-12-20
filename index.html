@@ -362,6 +362,26 @@
     .btn-refresh-project:hover .btn-spin-icon {
       transform: rotate(180deg);
     }
+    .btn-back-role {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn-back-role:hover {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: #ffffff;
+    }
 
     /* Định dạng tất cả các ô cần điền theo màu xanh Cavansite (#005DBB) */
     .input-address,
@@ -518,9 +538,16 @@
       }
       .estimate-title > div:last-child {
         margin-top: 0 !important;
-        font-size: 10.5px !important;
+        font-size: 10px !important;
         font-weight: 700;
         letter-spacing: 0.2px;
+        line-height: 1.2;
+      }
+      .btn-back-role,
+      .btn-refresh-project,
+      .estimate-title .badge {
+        font-size: 10.5px !important;
+        padding: 4px 8px !important;
       }
       .depot-addr-inp {
         width: 100%;
@@ -2528,6 +2555,7 @@
         <span><strong>Admin/Mod:</strong> Bấm mục có ✏️ để sửa. Hệ số điều chỉnh tự kết nối theo 10 ký tự!</span>
       </div>
       <div class="admin-banner-actions">
+        <button class="admin-pill-btn" onclick="applyUserRole('user')" style="background:#0f172a; border-color:#38bdf8;">⬅️ Về Người dùng</button>
         <button class="admin-pill-btn" onclick="saveAllAdminData()">💾 Lưu</button>
         <button class="admin-pill-btn" onclick="openSyncModal()" style="background:#0284c7; border-color:#38bdf8;">📲 Đồng bộ thiết bị</button>
         <button class="admin-pill-btn" onclick="resetDefaultConfig()">🔄 Mặc định</button>
@@ -2546,7 +2574,10 @@
         </div>
       </div>
       <div class="estimate-title">
-        <div style="display:inline-flex; align-items:center; gap:6px;">
+        <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:nowrap;">
+          <button type="button" class="btn-back-role" id="btnHeaderBack" onclick="showCoverPortal()" title="Quay lại màn hình chọn vai trò">
+            ⬅️ Trang bìa
+          </button>
           <button type="button" class="btn-refresh-project" id="btnRefreshProject" onclick="resetProjectToNew()" title="Làm mới dự toán: Đặt lại các thông số người dùng điền, giữ nguyên các cài đặt của Quản trị viên">
             <span class="btn-spin-icon">🔄</span>
             <span>Refresh</span>
@@ -8155,6 +8186,12 @@
           btnAdminAction.title = 'Chuyển về giao diện Người dùng (Ẩn mục 1)';
           btnAdminAction.onclick = () => applyUserRole('user');
         }
+        const btnHeaderBack = document.getElementById('btnHeaderBack');
+        if (btnHeaderBack) {
+          btnHeaderBack.innerHTML = '⬅️ Về Người dùng';
+          btnHeaderBack.title = 'Quay lại giao diện Người dùng';
+          btnHeaderBack.onclick = () => applyUserRole('user');
+        }
         if (machinePriceInp) {
           machinePriceInp.readOnly = false;
           machinePriceInp.style.background = '#ffffff';
@@ -8190,6 +8227,12 @@
           btnAdminAction.innerHTML = '🔐 Đăng nhập Admin';
           btnAdminAction.title = 'Đăng nhập quyền Quản trị viên để thấy Mục 1 và chỉnh sửa';
           btnAdminAction.onclick = () => showAdminLoginModal();
+        }
+        const btnHeaderBack = document.getElementById('btnHeaderBack');
+        if (btnHeaderBack) {
+          btnHeaderBack.innerHTML = '⬅️ Trang bìa';
+          btnHeaderBack.title = 'Quay lại màn hình chọn vai trò (Người dùng / Quản trị viên)';
+          btnHeaderBack.onclick = () => showCoverPortal();
         }
         if (machinePriceInp) {
           machinePriceInp.readOnly = true;
