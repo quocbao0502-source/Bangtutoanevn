@@ -11674,7 +11674,7 @@
           const drawH = totalH * ratio;
           const offX = (210 - drawW) / 2;
           const offY = 8;
-          const imgData = canvas.toDataURL('image/png');
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
           const filename = `Bang-Tong-Hop-Du-Toan-Hotline-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}.pdf`;
 
           html2pdf()
@@ -11689,7 +11689,7 @@
             .then((pdf) => {
               pdf.setFillColor(255, 255, 255);
               pdf.rect(0, 0, 210, 297, 'F');
-              pdf.addImage(imgData, 'PNG', offX, offY, drawW, drawH);
+              pdf.addImage(imgData, 'JPEG', offX, offY, drawW, drawH);
               pdf.save(filename);
               showToast("🎉 Đã xuất tệp PDF thành công trọn vẹn 1 trang!");
             })
