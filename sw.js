@@ -1,6 +1,17 @@
 // Service Worker for EVN Hotline PWA
-const CACHE_NAME = 'evn-hotline-pwa-v25';
-const APP_SHELL = ['./', './index.html', './manifest.json', './evn-logo.svg'];
+const CACHE_NAME = 'evn-hotline-pwa-v26';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './evn-logo.svg',
+  './favicon.ico',
+  './favicon-32.png',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

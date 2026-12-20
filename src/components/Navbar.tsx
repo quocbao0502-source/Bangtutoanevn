@@ -98,8 +98,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 text-sky-400 flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs border border-white/20">
-              {brandIcon}
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900 text-sky-400 flex items-center justify-center font-bold text-xs sm:text-sm shadow-xs border border-white/20 overflow-hidden">
+              {brandIcon === '⚡' ? (
+                <img src="/evn-logo.svg" alt="EVN Logo" className="w-full h-full object-cover" />
+              ) : (
+                brandIcon
+              )}
             </div>
             <a
               href="/"

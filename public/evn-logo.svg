@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="EVN Hotline Estimate &amp; PoleInspector Logo">
+  <defs>
+    <linearGradient id="evnBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07193D"/>
+      <stop offset="52%" stop-color="#0A3A82"/>
+      <stop offset="100%" stop-color="#005DBB"/>
+    </linearGradient>
+    <radialGradient id="evnGlow" cx="50%" cy="44%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boltGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#F37021"/>
+    </linearGradient>
+    <linearGradient id="poleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020617" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- App Icon Rounded Background -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#evnBgGrad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#evnGlow)"/>
+
+  <!-- Subtle Technical Blueprint Ring & Inner Rim -->
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#60A5FA" stroke-opacity="0.28" stroke-width="3"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="3" stroke-dasharray="10 10"/>
+
+  <!-- High-Voltage Power Lines Arc -->
+  <path d="M 68 134 Q 204 104 344 134" fill="none" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.8"/>
+  <path d="M 68 142 Q 204 118 344 142" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.45"/>
+
+  <!-- Utility Pole & Crossarms -->
+  <g filter="url(#softShadow)">
+    <!-- Diagonal Braces -->
+    <line x1="140" y1="178" x2="196" y2="232" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+    <line x1="272" y1="178" x2="216" y2="232" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Tapered Concrete/Steel Pole -->
+    <path d="M 193 122 L 219 122 L 230 398 L 182 398 Z" fill="url(#poleGrad)"/>
+    <rect x="170" y="392" width="72" height="14" rx="7" fill="#94A3B8"/>
+
+    <!-- Upper Crossarm -->
+    <rect x="98" y="162" width="216" height="18" rx="7" fill="#FFFFFF"/>
+
+    <!-- Lower Crossarm -->
+    <rect x="138" y="240" width="136" height="13" rx="6" fill="#E2E8F0"/>
+
+    <!-- 3 Ceramic/Polymer Insulators on Upper Crossarm -->
+    <!-- Left Insulator -->
+    <rect x="118" y="136" width="16" height="26" rx="4" fill="#38BDF8"/>
+    <rect x="113" y="141" width="26" height="6" rx="3" fill="#E0F2FE"/>
+    <rect x="113" y="150" width="26" height="6" rx="3" fill="#BAE6FD"/>
+    <circle cx="126" cy="132" r="5" fill="#FACC15"/>
+
+    <!-- Center Insulator -->
+    <rect x="198" y="126" width="16" height="36" rx="4" fill="#38BDF8"/>
+    <rect x="193" y="134" width="26" height="6" rx="3" fill="#E0F2FE"/>
+    <rect x="193" y="145" width="26" height="6" rx="3" fill="#BAE6FD"/>
+    <circle cx="206" cy="120" r="6" fill="#FACC15"/>
+
+    <!-- Right Insulator -->
+    <rect x="278" y="136" width="16" height="26" rx="4" fill="#38BDF8"/>
+    <rect x="273" y="141" width="26" height="6" rx="3" fill="#E0F2FE"/>
+    <rect x="273" y="150" width="26" height="6" rx="3" fill="#BAE6FD"/>
+    <circle cx="286" cy="132" r="5" fill="#FACC15"/>
+  </g>
+
+  <!-- Live-Line Hotline Lightning Bolt -->
+  <path d="M 340 100 L 254 218 L 304 218 L 266 322 L 388 184 L 334 184 Z"
+        fill="url(#boltGrad)"
+        stroke="#081C44"
+        stroke-width="10"
+        stroke-linejoin="round"
+        filter="url(#softShadow)"/>
+
+  <!-- EVN Monogram Badge (Bottom-Left) -->
+  <g filter="url(#softShadow)">
+    <rect x="68" y="352" width="144" height="64" rx="18" fill="#DC2626" stroke="#FFFFFF" stroke-width="4"/>
+    <!-- E -->
+    <path d="M 88 368 H 114 V 375 H 96 V 380 H 111 V 387 H 96 V 393 H 114 V 400 H 88 Z" fill="#FFFFFF"/>
+    <!-- V -->
+    <path d="M 122 368 H 131 L 139 390 L 147 368 H 156 L 143 400 H 135 Z" fill="#FFFFFF"/>
+    <!-- N -->
+    <path d="M 164 368 H 172 L 185 386 V 368 H 193 V 400 H 185 L 172 382 V 400 H 164 Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Estimate / Cost Breakdown Ledger Card (Bottom-Right) -->
+  <g filter="url(#softShadow)">
+    <rect x="278" y="294" width="156" height="128" rx="24" fill="#FFFFFF" stroke="#F37021" stroke-width="6"/>
+    <!-- Header strip inside card -->
+    <rect x="296" y="314" width="76" height="12" rx="6" fill="#005DBB"/>
+    <circle cx="398" cy="320" r="10" fill="#16A34A"/>
+    <path d="M 393 320 L 397 324 L 404 316" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Estimate rows -->
+    <rect x="296" y="340" width="120" height="10" rx="5" fill="#CBD5E1"/>
+    <rect x="296" y="360" width="92" height="10" rx="5" fill="#CBD5E1"/>
+    <!-- Total highlight row -->
+    <rect x="296" y="382" width="120" height="18" rx="7" fill="#FFF7ED" stroke="#F37021" stroke-width="2.5"/>
+    <rect x="306" y="388" width="52" height="6" rx="3" fill="#EA580C"/>
+    <rect x="374" y="388" width="32" height="6" rx="3" fill="#005DBB"/>
+  </g>
+</svg>

@@ -355,8 +355,12 @@ export default function App() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 shrink-0 font-bold text-sm shadow-2xs">
-                {headerSettings.brandIcon || '⚡'}
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 shrink-0 font-bold text-sm shadow-2xs overflow-hidden">
+                {headerSettings.brandIcon === '⚡' || !headerSettings.brandIcon ? (
+                  <img src="/evn-logo.svg" alt="EVN Logo" className="w-full h-full object-cover" />
+                ) : (
+                  headerSettings.brandIcon
+                )}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
