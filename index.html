@@ -11452,9 +11452,8 @@
         </html>
       `;
 
-      // 1. Xuất trực tiếp PDF bằng Canvas 2D + jsPDF (tránh lỗi trắng trang của html2canvas khi trang đang cuộn/flex)
-      const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-      if (typeof JsPdfCtor === 'function') {
+      // 1. Xuất trực tiếp PDF bằng Canvas 2D + jsPDF lấy từ html2pdf worker (tránh lỗi trắng trang của html2canvas khi trang đang cuộn/flex)
+      if (typeof html2pdf !== 'undefined') {
         try {
           const W = 1400;
           const padX = 28;
@@ -11667,8 +11666,7 @@
             ctx.fillText(s.sub, s.x, y + 52);
           });
 
-          // Tạo tệp PDF A4 sắc nét
-          const pdf = new JsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+          // Tạo tệp PDF A4 sắc nét qua instance jsPDF của html2pdf
           const maxW = 194;
           const maxH = 281;
           const ratio = Math.min(maxW / W, maxH / totalH);
@@ -11677,11 +11675,28 @@
           const offX = (210 - drawW) / 2;
           const offY = 8;
           const imgData = canvas.toDataURL('image/png');
-          pdf.addImage(imgData, 'PNG', offX, offY, drawW, drawH);
-
           const filename = `Bang-Tong-Hop-Du-Toan-Hotline-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}.pdf`;
-          pdf.save(filename);
-          showToast("🎉 Đã xuất tệp PDF thành công trọn vẹn 1 trang!");
+
+          html2pdf()
+            .set({
+              margin: 0,
+              filename: filename,
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            })
+            .from('<div style="width:4px;height:4px;background:#ffffff;"></div>', 'string')
+            .toPdf()
+            .get('pdf')
+            .then((pdf) => {
+              pdf.setFillColor(255, 255, 255);
+              pdf.rect(0, 0, 210, 297, 'F');
+              pdf.addImage(imgData, 'PNG', offX, offY, drawW, drawH);
+              pdf.save(filename);
+              showToast("🎉 Đã xuất tệp PDF thành công trọn vẹn 1 trang!");
+            })
+            .catch((err) => {
+              console.warn("Canvas/jsPDF error, fallback to print window:", err);
+              openPrintWindow(printableFullDoc);
+            });
           return;
         } catch (err) {
           console.warn("Canvas PDF error, fallback to print window:", err);
