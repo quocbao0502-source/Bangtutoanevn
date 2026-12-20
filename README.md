@@ -22,14 +22,15 @@ npm.cmd run dev
 ~~~powershell
 npm.cmd run lint
 npm.cmd test
-npm.cmd run build
-npm.cmd run build:pole
+npm.cmd run build:all
 npm.cmd start
 ~~~
 
 - `dist/`: bản phát hành Hotline Estimate (copy từ `index.html`, `evn-logo.svg`, `manifest.json`, `sw.js`, `dien-thoai.html`).
 - `dist-pole/`: bản build Vite của ứng dụng React EVN PoleInspector.
-- `npm.cmd start`: máy chủ Express phục vụ `dist/` và API `/api/analyze-pole`, `/api/health`.
+- `npm.cmd run build:all` chạy lần lượt `build` và `build:pole`. Giữ cả hai thư mục khi triển khai Express.
+- `npm.cmd start` phục vụ Hotline tại `/`, PoleInspector tại `/pole-inspector.html` và hai API `/api/analyze-pole`, `/api/health`.
+- Hotline giữ cấu hình đã lưu khi cập nhật. Nếu cần dùng định mức mặc định mới, hãy xuất tệp sao lưu trước khi khôi phục mặc định.
 
 ## Cấu hình AI (tùy chọn)
 

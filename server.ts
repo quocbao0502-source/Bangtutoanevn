@@ -183,6 +183,11 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    const poleDir = path.join(__dirname, 'dist-pole');
+    app.get(['/pole-inspector', '/pole-inspector.html'], (req, res) => {
+      res.sendFile(path.join(poleDir, 'pole-inspector.html'));
+    });
+    app.use('/assets', express.static(path.join(poleDir, 'assets'), { fallthrough: false }));
     app.use(express.static(path.join(__dirname, 'dist')));
     app.get('*', (req, res) => {
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));

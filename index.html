@@ -2934,10 +2934,13 @@
                 <span class="pwa-btn-desc">Dùng mượt mà không cần mở trình duyệt • iPhone/iPad, Android & Máy tính</span>
               </div>
             </button>
-            <div style="text-align:center;">
-              <button type="button" onclick="exportToPDF()" class="btn-subtle-excel" style="background: #ffffff; color: #dc2626; border-color: #fca5a5; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06);" title="Xuất Bảng tổng hợp dự toán ra tệp PDF">
-    📄 Xuất bảng tính PDF
-  </button>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" onclick="exportToPDF()" class="btn-subtle-excel" style="flex:1; min-width:150px; background: #ffffff; color: #dc2626; border-color: #fca5a5; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06);" title="Xuất Bảng tổng hợp dự toán ra tệp PDF">
+                📄 Xuất bảng tính PDF
+              </button>
+              <button type="button" onclick="exportToExcel()" class="btn-subtle-excel" style="flex:1; min-width:150px; background: #ecfdf5; color: #047857; border-color: #6ee7b7; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.06);" title="Xuất đầy đủ Bảng tổng hợp và Phụ lục ra tệp Excel (.xls)">
+                📊 Xuất bảng tính Excel
+              </button>
             </div>
           </div>
 
@@ -10825,19 +10828,19 @@
         labors: LABOR_NORMS,
         costRates: COST_RATES
       };
-      localStorage.setItem('evn_hotline_admin_saved', JSON.stringify(payload));
+      const raw = JSON.stringify(payload);
+      try {
+        localStorage.setItem('evn_hotline_admin_saved', raw);
+      } catch {
+        showToast("Không lưu được trên thiết bị. Hãy xuất tệp cấu hình để giữ thay đổi.");
+        return raw;
+      }
       showToast("💾 Đã lưu cấu hình và hệ số điều chỉnh vào bộ nhớ!");
+      return raw;
     }
 
-    const APP_CONFIG_VERSION = "20261028_10";
     function loadSavedAdminData() {
       try {
-        const currentStoredVersion = localStorage.getItem('evn_hotline_config_version');
-        if (currentStoredVersion !== APP_CONFIG_VERSION) {
-          // Tự động đồng bộ cấu hình mới nhất từ máy chủ cho mọi thiết bị (kể cả máy đã có cache cũ)
-          localStorage.removeItem('evn_hotline_admin_saved');
-          localStorage.setItem('evn_hotline_config_version', APP_CONFIG_VERSION);
-        }
         const raw = localStorage.getItem('evn_hotline_admin_saved');
         if (!raw) return;
         const d = JSON.parse(raw);
@@ -10940,7 +10943,10 @@
 
     function resetDefaultConfig() {
       if (!confirm("Bạn có chắc chắn muốn khôi phục về cấu hình mẫu mặc định của EVNSPC?")) return;
-      localStorage.removeItem('evn_hotline_admin_saved');
+      try { localStorage.removeItem('evn_hotline_admin_saved'); } catch {
+        showToast("Không thể xóa cấu hình đã lưu trên thiết bị.");
+        return;
+      }
       MASTER_TASKS = JSON.parse(JSON.stringify(DEFAULT_MASTER_TASKS));
       MASTER_CONDITIONS = JSON.parse(JSON.stringify(DEFAULT_MASTER_CONDITIONS));
       FUEL_NORMS = JSON.parse(JSON.stringify(DEFAULT_FUEL_NORMS));
@@ -11076,9 +11082,7 @@
 
     // --- 17c. ĐỒNG BỘ CẤU HÌNH ĐA THIẾT BỊ (QUÉT QR, SAO CHÉP LINK, XUẤT NHẬP FILE) ---
     function openSyncModal() {
-      // Đảm bảo dữ liệu mới nhất được lưu vào localStorage
-      saveAllAdminData();
-      const raw = localStorage.getItem('evn_hotline_admin_saved');
+      const raw = saveAllAdminData();
       if (!raw) {
         showToast("⚠️ Chưa có cấu hình để đồng bộ!");
         return;
@@ -11124,8 +11128,7 @@
     }
 
     function exportAdminConfigFile() {
-      saveAllAdminData();
-      const raw = localStorage.getItem('evn_hotline_admin_saved');
+      const raw = saveAllAdminData();
       if (!raw) {
         showToast("⚠️ Không có cấu hình để tải về!");
         return;
@@ -11198,15 +11201,8 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js?v=20261028_v23').then((reg) => {
-          reg.update();
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!refreshing) {
-              refreshing = true;
-              console.log('Phát hiện bản cập nhật mới, đang tải lại...');
-              window.location.reload();
-            }
-          });
+          // Apply updates on the next navigation without losing unsaved inputs.
+          reg.update().catch(() => {});
         }).catch(() => {});
       });
     }
@@ -11289,21 +11285,41 @@
       return result.charAt(0).toUpperCase() + result.slice(1);
     }
 
-    // --- 19. EXPORT PDF (BẢNG TỔNG HỢP DỰ TOÁN - KHÔNG HIỆN Ô MÀU ĐEN, VỪA VẶN 1 TRANG A4) ---
-    function exportToPDF() {
+    function escapeHtmlSafe(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function ensureReportHasData() {
+      const hasTasks = Array.isArray(positions) && positions.some(p => Array.isArray(p.tasks) && p.tasks.length > 0);
+      if (!hasTasks) {
+        showToast("⚠️ Chưa chọn công tác định mức nào! Vui lòng chọn ít nhất 1 công tác trước khi xuất báo cáo.");
+        return false;
+      }
       if (!hasCalculatedResult) {
         hasCalculatedResult = true;
+        renderPositions();
         renderSummary();
       }
+      return true;
+    }
+
+    // --- 19. EXPORT PDF (BẢNG TỔNG HỢP DỰ TOÁN - KHÔNG HIỆN Ô MÀU ĐEN, VỪA VẶN 1 TRANG A4) ---
+    function exportToPDF() {
+      if (!ensureReportHasData()) return;
       const data = getSummaryCalculationData();
       const words = data.words;
       const today = new Date();
       const dateStr = `Tây Ninh, ngày ${today.getDate()} tháng ${today.getMonth() + 1} năm ${today.getFullYear()}`;
 
-      const companyTitle = document.getElementById('appLogoTitle')?.innerText || 'XÍ NGHIỆP DỊCH VỤ ĐIỆN LỰC TÂY NINH';
-      const deptTitle = document.getElementById('appLogoSub')?.innerText || 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG';
-      const mainTitle = document.getElementById('lblSummaryTitle')?.innerText || 'BẢNG TỔNG HỢP';
-      const subTitle = document.getElementById('lblSummarySub')?.innerText || 'DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE';
+      const companyTitle = escapeHtmlSafe(document.getElementById('appLogoTitle')?.innerText || 'XÍ NGHIỆP DỊCH VỤ ĐIỆN LỰC TÂY NINH');
+      const deptTitle = escapeHtmlSafe(document.getElementById('appLogoSub')?.innerText || 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG');
+      const mainTitle = escapeHtmlSafe(document.getElementById('lblSummaryTitle')?.innerText || 'BẢNG TỔNG HỢP');
+      const subTitle = escapeHtmlSafe(document.getElementById('lblSummarySub')?.innerText || 'DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE');
 
       // Tạo các dòng theo đúng hình mẫu (Loại bỏ hoàn toàn ô màu đen: Loại hình công trình & Thuế suất)
       const rowsHtml = data.summaryRows.map(r => {
@@ -11436,73 +11452,243 @@
         </html>
       `;
 
-      // 1. Thử dùng thư viện html2pdf để tải trực tiếp tệp PDF
-      if (typeof html2pdf !== 'undefined') {
-        const savedScrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
-        const savedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      // 1. Xuất trực tiếp PDF bằng Canvas 2D + jsPDF (tránh lỗi trắng trang của html2canvas khi trang đang cuộn/flex)
+      const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (typeof JsPdfCtor === 'function') {
+        try {
+          const W = 1400;
+          const padX = 28;
+          const padY = 28;
+          const tableW = W - padX * 2; // 1344
+          const cols = [
+            { w: 76, align: 'center' },
+            { w: 620, align: 'left' },
+            { w: 116, align: 'center' },
+            { w: 280, align: 'center' },
+            { w: 252, align: 'right' }
+          ];
+          const fontBase = '"Segoe UI", Arial, sans-serif';
 
-        // Cuộn về (0,0) tạm thời để html2canvas không bị tính bù scroll offset làm trắng nửa trang PDF
-        window.scrollTo(0, 0);
+          const measureCanvas = document.createElement('canvas');
+          const mCtx = measureCanvas.getContext('2d');
 
-        // Tạo overlay hiển thị trạng thái chuyên nghiệp
-        const overlay = document.createElement('div');
-        overlay.id = 'pdfGeneratingOverlay';
-        overlay.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.5); backdrop-filter:blur(2px); z-index:999999; display:flex; align-items:center; justify-content:center;';
-        overlay.innerHTML = `
-          <div style="background:#ffffff; color:#0f172a; padding:18px 24px; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.25); text-align:center; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-            <div style="font-size:26px; margin-bottom:6px;">📄</div>
-            <div style="font-size:14px; font-weight:800; color:#005baa;">Đang xuất tệp PDF Bảng tổng hợp...</div>
-            <div style="font-size:11px; color:#64748b; margin-top:4px;">Đang căn chỉnh trang A4 chuẩn xác, vui lòng đợi...</div>
-          </div>
-        `;
-        document.body.appendChild(overlay);
+          function wrapLines(ctx, text, maxW, font) {
+            ctx.font = font;
+            const raw = String(text || '').trim();
+            if (!raw) return [''];
+            const wordsArr = raw.split(/\s+/);
+            const lines = [];
+            let line = '';
+            for (let i = 0; i < wordsArr.length; i++) {
+              const test = line ? line + ' ' + wordsArr[i] : wordsArr[i];
+              if (ctx.measureText(test).width > maxW && line) {
+                lines.push(line);
+                line = wordsArr[i];
+              } else {
+                line = test;
+              }
+            }
+            if (line) lines.push(line);
+            return lines;
+          }
 
-        // Tạo thẻ div render chuẩn xác không bị tràn lề
-        const exportCard = document.createElement('div');
-        exportCard.id = 'pdfExportCard';
-        exportCard.style.cssText = 'position:absolute; top:0; left:0; width:740px; background:#ffffff; box-sizing:border-box; padding:12px 14px; font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif; color:#0f172a; border:1.5px solid #005baa; border-radius:8px; z-index:999990;';
-        exportCard.innerHTML = innerContentHtml;
-        document.body.appendChild(exportCard);
+          const rawCompanyTitle = document.getElementById('appLogoTitle')?.innerText || 'XÍ NGHIỆP DỊCH VỤ ĐIỆN LỰC TÂY NINH';
+          const rawDeptTitle = document.getElementById('appLogoSub')?.innerText || 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG';
+          const rawMainTitle = document.getElementById('lblSummaryTitle')?.innerText || 'BẢNG TỔNG HỢP';
+          const rawSubTitle = document.getElementById('lblSummarySub')?.innerText || 'DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE';
 
-        const filename = `Bang-Tong-Hop-Du-Toan-Hotline-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}.pdf`;
-        const opt = {
-          margin: [6, 6, 6, 6],
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            scrollX: 0,
-            scrollY: 0,
-            x: 0,
-            y: 0,
-            windowWidth: 780,
-            logging: false
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-        };
-
-        const cleanup = () => {
-          if (overlay.parentNode) document.body.removeChild(overlay);
-          if (exportCard.parentNode) document.body.removeChild(exportCard);
-          window.scrollTo(savedScrollX, savedScrollY);
-        };
-
-        setTimeout(() => {
-          html2pdf().set(opt).from(exportCard).save().then(() => {
-            cleanup();
-            showToast("🎉 Đã xuất tệp PDF thành công trọn vẹn 1 trang!");
-          }).catch((err) => {
-            console.warn("html2pdf error, fallback to print window:", err);
-            cleanup();
-            openPrintWindow(printableFullDoc);
+          // Đo chiều cao các dòng bảng
+          const rowMetas = data.summaryRows.map(r => {
+            const isE = r.stt === 'E';
+            const isSub = r.name.trim().startsWith('-');
+            const weight = (r.stt === 'A' || r.stt === 'C' || isE) ? '800' : (r.isHeader || r.stt === 'D' || r.stt === 'B' ? '700' : '500');
+            const fSize = isE ? 22 : 19.5;
+            const font = `${weight} ${fSize}px ${fontBase}`;
+            const indent = isSub ? 28 : 0;
+            const lines = wrapLines(mCtx, r.name.trim(), cols[1].w - 24 - indent, font);
+            const lineH = Math.round(fSize * 1.32);
+            const rowH = Math.max(42, lines.length * lineH + 16);
+            return { r, isE, isSub, weight, fSize, font, indent, lines, lineH, rowH };
           });
-        }, 120);
-      } else {
-        // 2. Fallback: Mở hộp thoại in / Lưu PDF của trình duyệt
-        openPrintWindow(printableFullDoc);
+
+          const wordsTextFull = 'Số tiền bằng chữ: ' + words;
+          const wordsLines = wrapLines(mCtx, wordsTextFull, tableW - 32, `italic 600 20px ${fontBase}`);
+          const wordsBoxH = wordsLines.length * 28 + 24;
+
+          const headerH = 190;
+          const theadH = 48;
+          const rowsTotalH = rowMetas.reduce((s, m) => s + m.rowH, 0);
+          const signH = 175;
+          const totalH = padY + headerH + theadH + rowsTotalH + 18 + wordsBoxH + 26 + signH + padY;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = totalH;
+          const ctx = canvas.getContext('2d');
+
+          // Nền trắng & viền khung EVN
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, totalH);
+          ctx.strokeStyle = '#005baa';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(10, 10, W - 20, totalH - 20);
+
+          // Tiêu đề đầu trang
+          let y = padY + 26;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#005baa';
+          ctx.font = `800 25px ${fontBase}`;
+          ctx.fillText(rawCompanyTitle.toUpperCase(), W / 2, y);
+
+          y += 34;
+          ctx.fillStyle = '#334155';
+          ctx.font = `700 21px ${fontBase}`;
+          ctx.fillText(rawDeptTitle.toUpperCase(), W / 2, y);
+
+          y += 22;
+          ctx.fillStyle = '#005baa';
+          ctx.fillRect(W / 2 - 55, y, 110, 3);
+
+          y += 34;
+          ctx.fillStyle = '#005baa';
+          ctx.font = `900 31px ${fontBase}`;
+          ctx.fillText(rawMainTitle.toUpperCase(), W / 2, y);
+
+          y += 34;
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 21px ${fontBase}`;
+          ctx.fillText(rawSubTitle.toUpperCase(), W / 2, y);
+
+          y = padY + headerH;
+
+          // Header bảng
+          const headers = ['STT', 'KHOẢN MỤC CHI PHÍ', 'KÝ HIỆU', 'CÁCH TÍNH', 'THÀNH TIỀN (đ)'];
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(padX, y, tableW, theadH);
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(padX, y, tableW, theadH + rowsTotalH);
+
+          let cx = padX;
+          ctx.font = `800 19.5px ${fontBase}`;
+          ctx.fillStyle = '#005baa';
+          for (let i = 0; i < cols.length; i++) {
+            const col = cols[i];
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx, y, col.w, theadH);
+            ctx.textAlign = col.align;
+            const tx = col.align === 'center' ? cx + col.w / 2 : (col.align === 'right' ? cx + col.w - 12 : cx + 12);
+            ctx.fillText(headers[i], tx, y + theadH / 2);
+            cx += col.w;
+          }
+          y += theadH;
+
+          // Các dòng dữ liệu bảng
+          rowMetas.forEach(m => {
+            const r = m.r;
+            let rowBg = '#ffffff';
+            let textColor = '#0f172a';
+            if (r.stt === 'A') { rowBg = '#f0f9ff'; textColor = '#0284c7'; }
+            else if (r.stt === 'C') { rowBg = '#fef3c7'; textColor = '#b45309'; }
+            else if (r.stt === 'E') { rowBg = '#e0f2fe'; textColor = '#005baa'; }
+            else if (r.isHeader) { rowBg = '#f8fafc'; }
+
+            ctx.fillStyle = rowBg;
+            ctx.fillRect(padX, y, tableW, m.rowH);
+
+            let rx = padX;
+            const cellTexts = [r.stt, null, r.code, r.formula, formatMoney(r.val)];
+            for (let i = 0; i < cols.length; i++) {
+              const col = cols[i];
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(rx, y, col.w, m.rowH);
+
+              if (i === 1) {
+                ctx.font = m.font;
+                ctx.fillStyle = m.isSub ? '#475569' : textColor;
+                ctx.textAlign = 'left';
+                const startY = y + (m.rowH - m.lines.length * m.lineH) / 2 + m.lineH / 2;
+                m.lines.forEach((ln, li) => {
+                  ctx.fillText(ln, rx + 12 + m.indent, startY + li * m.lineH);
+                });
+              } else {
+                ctx.font = i === 3 ? `500 18.5px ${fontBase}` : m.font;
+                ctx.fillStyle = (i === 3 && m.isSub) ? '#475569' : textColor;
+                ctx.textAlign = col.align;
+                const tx = col.align === 'center' ? rx + col.w / 2 : rx + col.w - 12;
+                ctx.fillText(String(cellTexts[i] ?? ''), tx, y + m.rowH / 2);
+              }
+              rx += col.w;
+            }
+            y += m.rowH;
+          });
+
+          // Viền ngoài bảng đậm
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(padX, padY + headerH, tableW, theadH + rowsTotalH);
+
+          // Khung Bằng chữ
+          y += 18;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(padX, y, tableW, wordsBoxH);
+          ctx.fillStyle = '#005baa';
+          ctx.fillRect(padX, y, 7, wordsBoxH);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.font = `italic 600 20px ${fontBase}`;
+          wordsLines.forEach((ln, idx) => {
+            ctx.fillText(ln, padX + 20, y + 24 + idx * 28);
+          });
+
+          // Khu vực chữ ký
+          y += wordsBoxH + 34;
+          const sigCols = [
+            { x: padX + tableW * 0.16, title: 'NGƯỜI LẬP BẢNG', sub: '(Ký, ghi rõ họ tên)', date: '' },
+            { x: padX + tableW * 0.50, title: 'ĐỘI TRƯỞNG HOTLINE', sub: '(Ký, ghi rõ họ tên)', date: '' },
+            { x: padX + tableW * 0.84, title: 'QUẢN ĐỐC XÍ NGHIỆP', sub: '(Ký, đóng dấu, ghi rõ họ tên)', date: dateStr }
+          ];
+          ctx.textAlign = 'center';
+          sigCols.forEach(s => {
+            if (s.date) {
+              ctx.fillStyle = '#475569';
+              ctx.font = `italic 500 18.5px ${fontBase}`;
+              ctx.fillText(s.date, s.x, y - 2);
+            }
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 20px ${fontBase}`;
+            ctx.fillText(s.title, s.x, y + 26);
+            ctx.fillStyle = '#64748b';
+            ctx.font = `italic 500 17.5px ${fontBase}`;
+            ctx.fillText(s.sub, s.x, y + 52);
+          });
+
+          // Tạo tệp PDF A4 sắc nét
+          const pdf = new JsPdfCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+          const maxW = 194;
+          const maxH = 281;
+          const ratio = Math.min(maxW / W, maxH / totalH);
+          const drawW = W * ratio;
+          const drawH = totalH * ratio;
+          const offX = (210 - drawW) / 2;
+          const offY = 8;
+          const imgData = canvas.toDataURL('image/png');
+          pdf.addImage(imgData, 'PNG', offX, offY, drawW, drawH);
+
+          const filename = `Bang-Tong-Hop-Du-Toan-Hotline-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}.pdf`;
+          pdf.save(filename);
+          showToast("🎉 Đã xuất tệp PDF thành công trọn vẹn 1 trang!");
+          return;
+        } catch (err) {
+          console.warn("Canvas PDF error, fallback to print window:", err);
+        }
       }
+      // 2. Fallback: Mở hộp thoại in / Lưu PDF của trình duyệt
+      openPrintWindow(printableFullDoc);
     }
 
     function openPrintWindow(printableHtml) {
@@ -11541,12 +11727,35 @@
       }
     }
 
-    // --- 19b. EXPORT EXCEL (.xls) (DỰ PHÒNG) ---
+    // --- 19b. EXPORT EXCEL (.xls) ---
     function exportToExcel() {
+      if (!ensureReportHasData()) return;
       const data = getSummaryCalculationData();
-      const grandTotal = formatMoney(data.Gdt) + ' đ';
       const words = data.words;
       const typeLabel = (currentProjectType === 'cai_tao') ? 'Cải tạo / Nâng cấp (k=1.2)' : 'Lắp mới (k=1.0)';
+      const companyTitle = escapeHtmlSafe(document.getElementById('appLogoTitle')?.innerText || 'XÍ NGHIỆP DỊCH VỤ ĐIỆN LỰC TÂY NINH');
+      const deptTitle = escapeHtmlSafe(document.getElementById('appLogoSub')?.innerText || 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG');
+      const summaryTitle = escapeHtmlSafe(document.getElementById('lblSummaryTitle')?.innerText || 'BẢNG TỔNG HỢP');
+
+      const positionTasksHtml = positions.map(p => {
+        const c = calculatePositionCost(p);
+        const taskList = (p.tasks || []).map(item => {
+          const t = MASTER_TASKS.find(mt => mt.id === item.taskId);
+          return t ? `${escapeHtmlSafe(t.code || t.id)} - ${escapeHtmlSafe(t.name)} (SL: ${parseInt(item.qty, 10) || 1})` : '';
+        }).filter(Boolean).join('<br/>');
+        return `
+          <tr>
+            <td><strong>${escapeHtmlSafe(p.title || ('Vị trí ' + p.id))}</strong></td>
+            <td>${escapeHtmlSafe(p.address || '')}</td>
+            <td>${taskList || '<em>Chưa chọn công tác</em>'}</td>
+            <td class="text-right">${formatMoney(c.subMat)}</td>
+            <td class="text-right">${formatMoney(c.hotMat)}</td>
+            <td class="text-right">${formatMoney(c.labor)}</td>
+            <td class="text-right">${formatMoney(c.machine)}</td>
+            <td class="text-right"><strong>${formatMoney(c.total)}</strong></td>
+          </tr>
+        `;
+      }).join('');
 
       let html = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -11569,7 +11778,7 @@
           <style>
             body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; font-size: 11pt; }
             table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
-            th, td { border: 1px solid #94a3b8; padding: 6px 8px; }
+            th, td { border: 1px solid #94a3b8; padding: 6px 8px; vertical-align: top; }
             .th-header { background-color: #005baa; color: #ffffff; font-weight: bold; text-align: center; }
             .row-header { background-color: #f1f5f9; font-weight: bold; }
             .row-major { background-color: #e0f2fe; font-weight: bold; color: #0284c7; }
@@ -11579,14 +11788,15 @@
           </style>
         </head>
         <body>
-          <h2 style="color:#005baa; text-align:center; margin-bottom:4px;">${document.getElementById('appLogoSub').innerText}</h2>
-          <h3 style="text-align:center; margin-top:0; color:#0f172a;">${document.getElementById('lblSummaryTitle').innerText}</h3>
+          <h3 style="color:#005baa; text-align:center; margin-bottom:2px;">${companyTitle}</h3>
+          <h4 style="color:#334155; text-align:center; margin-top:0; margin-bottom:4px;">${deptTitle}</h4>
+          <h3 style="text-align:center; margin-top:0; color:#0f172a;">${summaryTitle}</h3>
           
           <table style="border:none; margin-bottom:12px; width:auto;">
             <tr style="border:none;">
-              <td style="border:none; padding:4px 12px 4px 0;"><strong>⚡ Cấp điện áp:</strong> ${currentVoltage}</td>
-              <td style="border:none; padding:4px 12px;"><strong>🏗️ Loại hình công trình:</strong> ${typeLabel}</td>
-              <td style="border:none; padding:4px 12px;"><strong>💰 Thuế suất GTGT:</strong> ${currentVatRate}%</td>
+              <td style="border:none; padding:4px 12px 4px 0;"><strong>Cấp điện áp:</strong> ${escapeHtmlSafe(currentVoltage)}</td>
+              <td style="border:none; padding:4px 12px;"><strong>Loại hình công trình:</strong> ${escapeHtmlSafe(typeLabel)}</td>
+              <td style="border:none; padding:4px 12px;"><strong>Thuế suất GTGT:</strong> ${currentVatRate}%</td>
             </tr>
           </table>
 
@@ -11610,10 +11820,10 @@
                 
                 return `
                   <tr ${rowClass}>
-                    <td class="text-center">${r.stt}</td>
-                    <td>${r.name.replace(/  /g, '&nbsp;&nbsp;')}</td>
-                    <td class="text-center">${r.code}</td>
-                    <td class="text-center">${r.formula}</td>
+                    <td class="text-center">${escapeHtmlSafe(r.stt)}</td>
+                    <td>${escapeHtmlSafe(r.name).replace(/  /g, '&nbsp;&nbsp;')}</td>
+                    <td class="text-center">${escapeHtmlSafe(r.code)}</td>
+                    <td class="text-center">${escapeHtmlSafe(r.formula)}</td>
                     <td class="text-right">${formatMoney(r.val)}</td>
                   </tr>
                 `;
@@ -11622,7 +11832,7 @@
           </table>
 
           <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 14px; border-radius:6px; margin-bottom:20px; font-size:11pt;">
-            <strong>Bằng chữ:</strong> <em>${words}</em>
+            <strong>Bằng chữ:</strong> <em>${escapeHtmlSafe(words)}</em>
           </div>
 
           <h4 style="color:#005baa; margin-bottom:6px;">II. BẢNG TÍNH CHI TIẾT THEO CÁC VỊ TRÍ (PHỤ LỤC 1)</h4>
@@ -11631,6 +11841,7 @@
               <tr class="th-header">
                 <th>Vị trí</th>
                 <th>Địa chỉ hiện trường</th>
+                <th>Công tác áp dụng</th>
                 <th>Vật liệu phụ</th>
                 <th>Vật liệu Hotline</th>
                 <th>Nhân công</th>
@@ -11639,22 +11850,9 @@
               </tr>
             </thead>
             <tbody>
-              ${positions.map(p => {
-                const c = calculatePositionCost(p);
-                return `
-                  <tr>
-                    <td><strong>${p.title || 'Vị trí ' + p.id}</strong></td>
-                    <td>${p.address}</td>
-                    <td class="text-right">${formatMoney(c.subMat)}</td>
-                    <td class="text-right">${formatMoney(c.hotMat)}</td>
-                    <td class="text-right">${formatMoney(c.labor)}</td>
-                    <td class="text-right">${formatMoney(c.machine)}</td>
-                    <td class="text-right"><strong>${formatMoney(c.total)}</strong></td>
-                  </tr>
-                `;
-              }).join('')}
+              ${positionTasksHtml}
               <tr class="row-header">
-                <td colspan="2" class="text-center"><strong>Tổng cộng Phụ lục 1</strong></td>
+                <td colspan="3" class="text-center"><strong>Tổng cộng Phụ lục 1</strong></td>
                 <td class="text-right"><strong>${formatMoney(data.totalSubMat)}</strong></td>
                 <td class="text-right"><strong>${formatMoney(data.totalHotMat)}</strong></td>
                 <td class="text-right"><strong>${formatMoney(data.totalLabor)}</strong></td>
@@ -11663,18 +11861,49 @@
               </tr>
             </tbody>
           </table>
+
+          <h4 style="color:#005baa; margin-bottom:6px;">III. TỔNG HỢP PHỤ LỤC VẬN CHUYỂN, RÀO CHẮN &amp; KHẢO SÁT (PL 4, 5, 6)</h4>
+          <table>
+            <thead>
+              <tr class="th-header">
+                <th>Phụ lục</th>
+                <th>Hạng mục</th>
+                <th style="text-align:right;">Thành tiền (đ)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-center">PL 4</td>
+                <td>Chi phí vận chuyển xe Hotline (VC)</td>
+                <td class="text-right">${formatMoney(data.transportCost)}</td>
+              </tr>
+              <tr>
+                <td class="text-center">PL 5</td>
+                <td>Rào chắn, cảnh giới giao thông (K)</td>
+                <td class="text-right">${formatMoney(data.barrierCost)}</td>
+              </tr>
+              <tr>
+                <td class="text-center">PL 6</td>
+                <td>Chi phí khảo sát hiện trường (Gpa1)</td>
+                <td class="text-right">${formatMoney(data.surveyCost)}</td>
+              </tr>
+            </tbody>
+          </table>
         </body>
         </html>
       `;
-      const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
+      const today = new Date();
+      const dateStamp = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
       a.href = url;
-      a.download = `Du-Toan-Hotline-EVNSPC-${Date.now()}.xls`;
+      a.download = `Du-Toan-Hotline-EVNSPC-${dateStamp}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast("Đã xuất tệp Excel thành công!");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("📊 Đã xuất tệp Excel đầy đủ dữ liệu thành công!");
     }
 
     // --- 19c. QUẢN LÝ LỊCH SỬ DỰ TOÁN (HISTORY) ---
@@ -11878,7 +12107,8 @@
       loadHistoryFromStorage(); // Giữ nguyên toàn bộ lịch sử các lần chạy dự toán trước đó
       renderAll();
       const isMobile = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      let savedMode = localStorage.getItem('evn_view_mode') || 'responsive';
+      let savedMode = 'responsive';
+      try { savedMode = localStorage.getItem('evn_view_mode') || savedMode; } catch {}
       if (isMobile) {
         savedMode = 'responsive';
         try { localStorage.setItem('evn_view_mode', 'responsive'); } catch (e) {}
@@ -11886,7 +12116,8 @@
       setAppViewMode(savedMode);
 
       // Khởi tạo vai trò Người dùng / Quản trị viên
-      const savedRole = sessionStorage.getItem('evn_current_role');
+      let savedRole;
+      try { savedRole = sessionStorage.getItem('evn_current_role'); } catch {}
       if (savedRole === 'admin' || savedRole === 'user') {
         applyUserRole(savedRole);
       } else {
