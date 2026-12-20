@@ -247,7 +247,7 @@ export const AIPoleInspector: React.FC<AIPoleInspectorProps> = ({
   };
 
   // Calculate live EVN breakdown
-  const evnBreakdown = calculateEVNMultiTaskCost(tasks, customDistanceKm, rates, estimateOptions);
+  const evnBreakdown = calculateEVNMultiTaskCost(tasks, customDistanceKm, rates, estimateOptions, analysisResult?.voltageLevelEstimate);
 
   // Calculate live cost preview
   const previewCostBreakdown = analysisResult
@@ -636,6 +636,7 @@ export const AIPoleInspector: React.FC<AIPoleInspectorProps> = ({
                     initiallyExpanded={true}
                     tasks={tasks}
                     rates={rates}
+                    voltageLevel={analysisResult?.voltageLevelEstimate}
                     onUpdateTasks={(newTasks) => setTasks(newTasks)}
                     estimateOptions={estimateOptions}
               onApplyOptions={setEstimateOptions}

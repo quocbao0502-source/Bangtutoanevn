@@ -702,7 +702,7 @@ export function getInitialPoles(
     const { selectedTaskCodes, ...poleData } = raw;
     const dist = calculateDistanceKm(depot.lat, depot.lng, poleData.lat, poleData.lng);
     const tasks = createDefaultTasksForPole(selectedTaskCodes);
-    const evnBreakdown = calculateEVNMultiTaskCost(tasks, dist, rates);
+    const evnBreakdown = calculateEVNMultiTaskCost(tasks, dist, rates, undefined, poleData.voltageLevel);
 
     return {
       ...poleData,

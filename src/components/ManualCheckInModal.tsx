@@ -418,7 +418,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận đổi tên mục',
       message: `Bạn có muốn đổi tên mục thành "${finalVal}" hay không?`,
-      confirmVariant: 'primary',
+      variant: 'primary',
       onConfirm: () => {
         const nextTitles = {
           ...categoryTitles,
@@ -451,7 +451,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận thêm mới cấp điện áp',
       message: `Bạn có muốn thêm mới cấp điện áp "${key}" với đơn giá định mức ${formatVnd(cost)} hay không?`,
-      confirmVariant: 'success',
+      variant: 'success',
       onConfirm: () => {
         const updatedRates: MaintenanceRates = {
           ...rates,
@@ -480,7 +480,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận cập nhật cấp điện áp',
       message: `Bạn có muốn cập nhật đơn giá cấp điện áp "${editingVoltageKey}" thành ${formatVnd(cost)} hay không?`,
-      confirmVariant: 'primary',
+      variant: 'primary',
       onConfirm: () => {
         const updatedRates: MaintenanceRates = {
           ...rates,
@@ -507,7 +507,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
       title: 'Xác nhận xóa cấp điện áp',
       message: `Bạn có chắc chắn muốn xóa cấp điện áp "${key}" hay không?`,
       details: `Các vị trí đang chọn "${key}" sẽ tự động chuyển sang "${fallbackKey}" để không bị gián đoạn tính toán.`,
-      confirmVariant: 'danger',
+      variant: 'danger',
       confirmLabel: 'Xóa cấp áp',
       onConfirm: () => {
         const nextBaseCosts = { ...rates.baseCostByVoltage };
@@ -559,7 +559,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
         title: 'Xác nhận cập nhật loại cây đà',
         message: `Bạn có muốn cập nhật thông tin loại cây đà "${label}" (Hệ số: ${mult}) hay không?`,
         details: 'Dữ liệu mới sẽ tự động đồng bộ và áp dụng cho tất cả các vị trí đang chọn loại đà này.',
-        confirmVariant: 'primary',
+        variant: 'primary',
         onConfirm: () => {
           const nextCrossarms = currentCrossarms.map((arm) =>
             arm.id === editingCrossarmId
@@ -581,7 +581,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
         title: 'Xác nhận thêm mới loại cây đà',
         message: `Bạn có muốn thêm mới loại cây đà "${label}" (Hệ số: ${mult}) hay không?`,
         details: 'Loại cây đà mới sẽ sẵn sàng áp dụng cho tất cả 20 vị trí trụ.',
-        confirmVariant: 'success',
+        variant: 'success',
         onConfirm: () => {
           const newId = `crossarm_${Date.now()}`;
           const newArm: CrossarmOption = {
@@ -616,7 +616,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
       title: 'Xác nhận xóa loại cây đà',
       message: `Bạn có chắc chắn muốn xóa loại cây đà "${armLabel}" hay không?`,
       details: `Nếu có vị trí đang chọn "${armLabel}", hệ thống sẽ tự động chuyển sang "${fallbackArm.label}" để liên kết không bị lỗi hay đứt gãy.`,
-      confirmVariant: 'danger',
+      variant: 'danger',
       confirmLabel: 'Xóa cây đà',
       onConfirm: () => {
         const nextCrossarms = currentCrossarms.filter((c) => c.id !== armId);
@@ -667,7 +667,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
         title: 'Xác nhận cập nhật kết cấu thân trụ',
         message: `Bạn có muốn cập nhật kết cấu thân trụ "${label}" (Hệ số: ${mult}) hay không?`,
         details: 'Dữ liệu mới sẽ tự động liên kết và áp dụng cho toàn bộ dự toán.',
-        confirmVariant: 'primary',
+        variant: 'primary',
         onConfirm: () => {
           const nextStructures = currentStructures.map((st) =>
             st.id === editingStructureId
@@ -689,7 +689,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
         title: 'Xác nhận thêm mới kết cấu thân trụ',
         message: `Bạn có muốn thêm mới kết cấu thân trụ "${label}" (Hệ số: ${mult}) hay không?`,
         details: 'Kết cấu trụ mới sẽ sẵn sàng sử dụng cho tất cả các vị trí.',
-        confirmVariant: 'success',
+        variant: 'success',
         onConfirm: () => {
           const newId = `structure_${Date.now()}`;
           const newSt: StructureOption = {
@@ -724,7 +724,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
       title: 'Xác nhận xóa kết cấu thân trụ',
       message: `Bạn có chắc chắn muốn xóa kết cấu thân trụ "${stLabel}" hay không?`,
       details: `Nếu có vị trí đang chọn "${stLabel}", hệ thống sẽ tự động chuyển sang "${fallbackSt.label}" để bảo toàn cấu trúc tính toán.`,
-      confirmVariant: 'danger',
+      variant: 'danger',
       confirmLabel: 'Xóa kết cấu',
       onConfirm: () => {
         const nextStructures = currentStructures.filter((s) => s.id !== stId);
@@ -759,7 +759,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận thêm mốc số lượng sứ',
       message: `Bạn có muốn thêm nút chọn nhanh "${cnt} sứ" vào danh sách hay không?`,
-      confirmVariant: 'success',
+      variant: 'success',
       onConfirm: () => {
         const nextCounts = [...currentCounts, cnt].sort((a, b) => a - b);
         onUpdateRates?.({
@@ -781,7 +781,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận xóa mốc số lượng sứ',
       message: `Bạn có chắc chắn muốn xóa mốc chọn nhanh "${cnt} sứ" hay không?`,
-      confirmVariant: 'danger',
+      variant: 'danger',
       confirmLabel: 'Xóa mốc',
       onConfirm: () => {
         const nextCounts = currentCounts.filter((c) => c !== cnt);
@@ -804,7 +804,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận thêm nhóm kỹ thuật mới',
       message: `Bạn có muốn tạo thêm nhóm mục "${name}" trong đặc điểm kỹ thuật hay không?`,
-      confirmVariant: 'success',
+      variant: 'success',
       onConfirm: () => {
         const newCat = {
           id: `custom_cat_${Date.now()}`,
@@ -831,7 +831,7 @@ export const ManualCheckInModal: React.FC<ManualCheckInModalProps> = ({
     askConfirmation({
       title: 'Xác nhận xóa nhóm kỹ thuật',
       message: `Bạn có chắc chắn muốn xóa nhóm mục "${catName}" hay không?`,
-      confirmVariant: 'danger',
+      variant: 'danger',
       confirmLabel: 'Xóa nhóm',
       onConfirm: () => {
         const nextCats = customCategories.filter((c) => c.id !== catId);

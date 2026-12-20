@@ -55,8 +55,9 @@ export function calculateDistanceKm(
  * e.g., 62365976 -> "Sáu mươi hai triệu ba trăm sáu mươi lăm nghìn chín trăm bảy mươi sáu đồng."
  */
 export function numberToVietnameseWords(n: number): string {
-  if (n === 0) return 'Không đồng.';
-const units = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  if (!Number.isFinite(n) || n === 0) return 'Không đồng.';
+  const isNegative = n < 0;
+  const units = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
   const scales = ['', 'nghìn', 'triệu', 'tỷ', 'nghìn tỷ', 'triệu tỷ'];
 
   function readGroup(num: number, hasHigherScale: boolean): string {
@@ -106,7 +107,8 @@ const units = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy',
   words = words.trim();
   if (!words) return 'Không đồng.';
   // Capitalize first character and add "đồng."
-  const result = words.charAt(0).toUpperCase() + words.slice(1) + ' đồng.';
+  const capitalized = words.charAt(0).toUpperCase() + words.slice(1) + ' đồng.';
+  const result = isNegative ? `Âm ${words} đồng.` : capitalized;
   return result.replace(/\s+/g, ' ');
 }
 
@@ -413,7 +415,7 @@ export function calculatePoleCostBreakdown(
     | 'crossarmType'
     | 'poleStructure'
     | 'distanceFromBaseKm'
-  > & { tasks?: MaintenanceTask[] },
+  > & { tasks?: MaintenanceTask[]; estimateOptions?: EstimateOptions },
   rates: MaintenanceRates
 ): CostBreakdown {
   // If tasks are available, use EVN multi-task formula
@@ -421,7 +423,9 @@ export function calculatePoleCostBreakdown(
     const evn = calculateEVNMultiTaskCost(
       pole.tasks,
       pole.distanceFromBaseKm,
-      rates
+      rates,
+      pole.estimateOptions,
+      pole.voltageLevel
     );
     return {
       baseVoltageCost: evn.finalTotalMaterial,
@@ -482,7 +486,7 @@ export function calculatePoleTotalCost(
     | 'crossarmType'
     | 'poleStructure'
     | 'distanceFromBaseKm'
-  > & { tasks?: MaintenanceTask[] },
+  > & { tasks?: MaintenanceTask[]; estimateOptions?: EstimateOptions },
   rates: MaintenanceRates
 ): number {
   return calculatePoleCostBreakdown(pole, rates).totalCostVnd;
@@ -727,12 +731,17 @@ export function aggregateMultiPositionEstimates(
 
   filledPositions.forEach((pos) => {
     if (pos.distanceKm > maxDistanceKm) maxDistanceKm = pos.distanceKm;
+    const posVoltage = pos.voltageLevel || options?.voltageLevel || '22kV';
 
     (pos.tasks || []).forEach((t) => {
       if (t.isSelected) {
+        // Resolve each position's base rates against its own voltage level before aggregating
+        const resolvedRates = getTaskBaseRates(t, posVoltage);
         aggregatedTasks.push({
           ...t,
           id: `${pos.id}-${t.id}`,
+          baseRates: resolvedRates,
+          baseRatesByVoltage: undefined,
           description: `${t.description || t.name} (${pos.poleCode ? `Trụ ${pos.poleCode}` : `Vị trí ${pos.positionIndex}`})`,
         });
       }

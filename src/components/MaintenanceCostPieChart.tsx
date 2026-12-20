@@ -37,11 +37,13 @@ export const MaintenanceCostPieChart: React.FC<MaintenanceCostPieChartProps> = (
     const breakdown =
       pole.evnCostBreakdown ??
       (pole.tasks && pole.tasks.length > 0
-        ? calculateEVNMultiTaskCost(pole.tasks, pole.distanceFromBaseKm, rates)
+        ? calculateEVNMultiTaskCost(pole.tasks, pole.distanceFromBaseKm, rates, pole.estimateOptions, pole.voltageLevel)
         : calculateEVNMultiTaskCost(
             createDefaultTasksForPole(),
             pole.distanceFromBaseKm,
-            rates
+            rates,
+            pole.estimateOptions,
+            pole.voltageLevel
           ));
 
     if (breakdown) {

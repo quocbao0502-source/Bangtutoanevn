@@ -179,6 +179,7 @@ interface EVNCostBreakdownViewProps {
   editable?: boolean;
   estimateOptions?: EstimateOptions;
   onApplyOptions?: (options: EstimateOptions) => void;
+  voltageLevel?: string;
 }
 
 export const EVNCostBreakdownView: React.FC<EVNCostBreakdownViewProps> = ({
@@ -191,6 +192,7 @@ export const EVNCostBreakdownView: React.FC<EVNCostBreakdownViewProps> = ({
   editable = true,
   estimateOptions = {},
   onApplyOptions,
+  voltageLevel,
 }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(initiallyExpanded);
   const [activeTab, setActiveTab] = useState<'th01' | 'pl1' | 'pl_extras'>('th01');
@@ -301,6 +303,7 @@ export const EVNCostBreakdownView: React.FC<EVNCostBreakdownViewProps> = ({
   }, [distanceKm, estimateOptions.transportDistanceKm]);
 
   const currentOptions: EstimateOptions = {
+    ...estimateOptions,
     generalExpenseRate,
     taxableIncomeRate,
     transportDistanceKm,
@@ -315,7 +318,7 @@ export const EVNCostBreakdownView: React.FC<EVNCostBreakdownViewProps> = ({
     trafficSafetyShifts,
     surveyLaborCost,
   };
-  const currentBreakdown = calculateEVNMultiTaskCost(tasks, transportDistanceKm, effectiveRates, currentOptions);
+  const currentBreakdown = calculateEVNMultiTaskCost(tasks, transportDistanceKm, effectiveRates, currentOptions, voltageLevel);
 
   // Propagate task changes
   const applyTasksUpdate = (newTasks: MaintenanceTask[], message?: string) => {

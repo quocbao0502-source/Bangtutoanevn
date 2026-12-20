@@ -59,6 +59,7 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
   onUpdateRouteResult,
   onOpenReportModal,
   onSelectPole,
+  onUpdateRates,
 }) => {
   const vehicleType = routeResult?.vehicleType ?? 'motorbike';
   const isRoundTrip = routeResult?.isRoundTrip ?? true;

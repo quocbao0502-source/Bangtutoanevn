@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "node --import tsx server.ts",
-    "build": "node -e \"const fs=require('fs'); if(!fs.existsSync('dist')) fs.mkdirSync('dist'); fs.copyFileSync('index.html', 'dist/index.html'); fs.copyFileSync('hotline-estimate.html', 'dist/hotline-estimate.html'); if(fs.existsSync('evn-logo.svg')) fs.copyFileSync('evn-logo.svg', 'dist/evn-logo.svg'); if(fs.existsSync('manifest.json')) fs.copyFileSync('manifest.json', 'dist/manifest.json'); if(fs.existsSync('sw.js')) fs.copyFileSync('sw.js', 'dist/sw.js'); console.log('Copied files to dist successfully');\"",
+    "build": "node -e \"const fs=require('fs'); if(!fs.existsSync('dist')) fs.mkdirSync('dist'); fs.copyFileSync('index.html', 'dist/index.html'); if(fs.existsSync('evn-logo.svg')) fs.copyFileSync('evn-logo.svg', 'dist/evn-logo.svg'); if(fs.existsSync('manifest.json')) fs.copyFileSync('manifest.json', 'dist/manifest.json'); if(fs.existsSync('sw.js')) fs.copyFileSync('sw.js', 'dist/sw.js'); if(fs.existsSync('public/dien-thoai.html')) fs.copyFileSync('public/dien-thoai.html', 'dist/dien-thoai.html'); console.log('Copied files to dist successfully');\"",
+    "build:pole": "node node_modules/vite/bin/vite.js build",
     "preview": "node node_modules/vite/bin/vite.js preview --host 0.0.0.0",
     "start": "node --import tsx server.ts --production",
-    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "clean": "node -e \"const fs=require('node:fs'); fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-pole', { recursive: true, force: true });\"",
     "lint": "node node_modules/typescript/bin/tsc --noEmit",
-    "test": "node --import tsx --test tests/calculations.test.ts tests/api.test.ts tests/app.test.ts",
-    "build:html": "node node_modules/vite/bin/vite.js build --config vite.standalone.config.ts && node postprocess_html.cjs"
+    "test": "node --import tsx --test tests/calculations.test.ts tests/api.test.ts tests/app.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

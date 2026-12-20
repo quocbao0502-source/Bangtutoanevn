@@ -82,7 +82,7 @@ export default function App() {
     (v: any) => Array.isArray(v) && v.every(p => p && typeof p.id === 'string' && typeof p.code === 'string' && typeof p.name === 'string' && typeof p.address === 'string' && validCoordinates(p.lat, p.lng) && Number.isFinite(p.insulatorCount) && Number.isFinite(p.maintenanceCostVnd) && Number.isFinite(p.distanceFromBaseKm) && (!p.tasks || Array.isArray(p.tasks) && p.tasks.every((t: any) => t && t.baseRates && t.positionCoefficients))))
     .map(p => {
       if (!p.tasks) return p;
-      const estimate = calculateEVNMultiTaskCost(p.tasks, p.distanceFromBaseKm, rates, p.estimateOptions);
+      const estimate = calculateEVNMultiTaskCost(p.tasks, p.distanceFromBaseKm, rates, p.estimateOptions, p.voltageLevel);
       return { ...p, evnCostBreakdown: estimate, maintenanceCostVnd: estimate.totalEstimatedCost };
     }));
   const [storageError, setStorageError] = useState(false);
@@ -196,7 +196,7 @@ export default function App() {
     setPoles((prevPoles) =>
       prevPoles.map((p) => {
         if (p.tasks) {
-          const breakdown = calculateEVNMultiTaskCost(p.tasks, p.distanceFromBaseKm, newRates, p.estimateOptions);
+          const breakdown = calculateEVNMultiTaskCost(p.tasks, p.distanceFromBaseKm, newRates, p.estimateOptions, p.voltageLevel);
           return {
             ...p,
             evnCostBreakdown: breakdown,

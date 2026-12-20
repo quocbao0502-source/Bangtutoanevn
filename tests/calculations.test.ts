@@ -304,3 +304,53 @@ test('crossarm and structure dynamic CRUD: adding, editing multiplier, deleting 
   assert.ok(Number.isFinite(costFallback.totalCostVnd));
   assert.ok(!isNaN(costFallback.totalCostVnd));
 });
+
+test('calculatePoleCostBreakdown forwards voltageLevel & estimateOptions; mixed-voltage positions resolve per position', async () => {
+  const { aggregateMultiPositionEstimates } = await import('../src/utils/calculations');
+  const { createDefaultTasksForPole } = await import('../src/data/seedData');
+
+  const tasks = createDefaultTasksForPole();
+  const pole12kV: any = {
+    voltageLevel: '12,7kV',
+    insulatorCount: 3,
+    crossarmType: 'balanced',
+    poleStructure: 'single',
+    distanceFromBaseKm: 10,
+    tasks,
+    estimateOptions: { vatRate: 0 },
+  };
+  const pole22kV: any = { ...pole12kV, voltageLevel: '22kV' };
+
+  const breakdown12 = calculatePoleCostBreakdown(pole12kV, DEFAULT_MAINTENANCE_RATES);
+  const breakdown22 = calculatePoleCostBreakdown(pole22kV, DEFAULT_MAINTENANCE_RATES);
+  assert.equal(breakdown12.evnBreakdown?.vatAmount, 0);
+  assert.ok(breakdown12.totalCostVnd < breakdown22.totalCostVnd);
+
+  const pos22 = {
+    id: 'pos-22',
+    positionIndex: 1,
+    poleCode: 'P1',
+    address: 'A',
+    lat: 11.3,
+    lng: 106.1,
+    distanceKm: 5,
+    voltageLevel: '22kV',
+    insulatorCount: 6,
+    crossarmType: 'balanced',
+    poleStructure: 'single',
+    tasks: createDefaultTasksForPole(),
+    isFilled: true,
+  };
+  const pos12 = {
+    ...pos22,
+    id: 'pos-12',
+    positionIndex: 2,
+    poleCode: 'P2',
+    voltageLevel: '12,7kV',
+    tasks: createDefaultTasksForPole(),
+  };
+  const mixed = aggregateMultiPositionEstimates([pos22 as any, pos12 as any], DEFAULT_MAINTENANCE_RATES);
+  const both22 = aggregateMultiPositionEstimates([pos22 as any, { ...pos12, voltageLevel: '22kV' } as any], DEFAULT_MAINTENANCE_RATES);
+  assert.ok(mixed.rawTotalLabor < both22.rawTotalLabor);
+  assert.equal(numberToVietnameseWords(-5000), 'Âm năm nghìn đồng.');
+});

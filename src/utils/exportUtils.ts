@@ -82,7 +82,9 @@ export function exportPolesToCsv(
       calculateEVNMultiTaskCost(
         p.tasks && p.tasks.length > 0 ? p.tasks : createDefaultTasksForPole(),
         p.distanceFromBaseKm,
-        rates
+        rates,
+        p.estimateOptions,
+        p.voltageLevel
       );
 
     return [
@@ -664,7 +666,9 @@ export function exportFullReportToExcel(
               calculateEVNMultiTaskCost(
                 p.tasks && p.tasks.length > 0 ? p.tasks : createDefaultTasksForPole(),
                 p.distanceFromBaseKm,
-                rates
+                rates,
+                p.estimateOptions,
+                p.voltageLevel
               );
 
             return `

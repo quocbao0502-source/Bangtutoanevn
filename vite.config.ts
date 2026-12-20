@@ -11,6 +11,13 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    build: {
+      outDir: 'dist-pole',
+      emptyOutDir: true,
+      rollupOptions: {
+        input: path.resolve(import.meta.dirname, 'pole-inspector.html'),
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

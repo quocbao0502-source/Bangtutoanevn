@@ -72,67 +72,45 @@ export const PoleLedger: React.FC<PoleLedgerProps> = ({
   const [editingPole, setEditingPole] = useState<ElectricPole | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // Quick inline update handlers that immediately recalculate and update pole
+  // Quick inline update helper to keep voltageLevel and estimateOptions consistent
+  const updatePoleWithRecalculation = (
+    pole: ElectricPole,
+    overrides: Partial<ElectricPole>
+  ) => {
+    const nextPole: ElectricPole = { ...pole, ...overrides };
+    const tasks = nextPole.tasks ?? createDefaultTasksForPole();
+    const newBreakdown = calculateEVNMultiTaskCost(
+      tasks,
+      nextPole.distanceFromBaseKm,
+      rates,
+      nextPole.estimateOptions,
+      nextPole.voltageLevel
+    );
+    onUpdatePole?.({
+      ...nextPole,
+      evnCostBreakdown: newBreakdown,
+      maintenanceCostVnd: newBreakdown.totalEstimatedCost,
+    });
+  };
+
   const handleQuickToggleCrossarm = (pole: ElectricPole) => {
     const newCrossarm: CrossarmType =
       pole.crossarmType === 'balanced' ? 'offset' : 'balanced';
-    const tasks =
-      pole.tasks ?? createDefaultTasksForPole();
-    const newBreakdown = calculateEVNMultiTaskCost(
-      tasks,
-      pole.distanceFromBaseKm,
-      rates,
-      pole.estimateOptions
-    );
-    const updated: ElectricPole = {
-      ...pole,
-      crossarmType: newCrossarm,
-      evnCostBreakdown: newBreakdown,
-      maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-    };
-    onUpdatePole?.(updated);
+    updatePoleWithRecalculation(pole, { crossarmType: newCrossarm });
   };
 
   const handleQuickChangeStructure = (
     pole: ElectricPole,
     newStructure: PoleStructure
   ) => {
-    const tasks =
-      pole.tasks ?? createDefaultTasksForPole();
-    const newBreakdown = calculateEVNMultiTaskCost(
-      tasks,
-      pole.distanceFromBaseKm,
-      rates,
-      pole.estimateOptions
-    );
-    const updated: ElectricPole = {
-      ...pole,
-      poleStructure: newStructure,
-      evnCostBreakdown: newBreakdown,
-      maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-    };
-    onUpdatePole?.(updated);
+    updatePoleWithRecalculation(pole, { poleStructure: newStructure });
   };
 
   const handleQuickChangeVoltage = (
     pole: ElectricPole,
     newVoltage: VoltageLevel
   ) => {
-    const tasks =
-      pole.tasks ?? createDefaultTasksForPole();
-    const newBreakdown = calculateEVNMultiTaskCost(
-      tasks,
-      pole.distanceFromBaseKm,
-      rates,
-      pole.estimateOptions
-    );
-    const updated: ElectricPole = {
-      ...pole,
-      voltageLevel: newVoltage,
-      evnCostBreakdown: newBreakdown,
-      maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-    };
-    onUpdatePole?.(updated);
+    updatePoleWithRecalculation(pole, { voltageLevel: newVoltage });
   };
 
   const handleQuickChangeInsulator = (
@@ -140,21 +118,7 @@ export const PoleLedger: React.FC<PoleLedgerProps> = ({
     newCount: number
   ) => {
     if (!Number.isInteger(newCount) || newCount < 0) return;
-    const tasks =
-      pole.tasks ?? createDefaultTasksForPole();
-    const newBreakdown = calculateEVNMultiTaskCost(
-      tasks,
-      pole.distanceFromBaseKm,
-      rates,
-      pole.estimateOptions
-    );
-    const updated: ElectricPole = {
-      ...pole,
-      insulatorCount: newCount,
-      evnCostBreakdown: newBreakdown,
-      maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-    };
-    onUpdatePole?.(updated);
+    updatePoleWithRecalculation(pole, { insulatorCount: newCount });
   };
 
   // Filtered list
@@ -189,7 +153,7 @@ export const PoleLedger: React.FC<PoleLedgerProps> = ({
     if (pole.evnCostBreakdown) return pole.evnCostBreakdown;
     const tasks =
       pole.tasks ?? createDefaultTasksForPole();
-    return calculateEVNMultiTaskCost(tasks, pole.distanceFromBaseKm, rates, pole.estimateOptions);
+    return calculateEVNMultiTaskCost(tasks, pole.distanceFromBaseKm, rates, pole.estimateOptions, pole.voltageLevel);
   };
 
   return (
@@ -474,25 +438,13 @@ export const PoleLedger: React.FC<PoleLedgerProps> = ({
                               initiallyExpanded={true}
                               tasks={pole.tasks}
                               rates={rates}
+                              voltageLevel={pole.voltageLevel}
                               onUpdateTasks={(newTasks) => {
-                                const newBreakdown = calculateEVNMultiTaskCost(
-                                  newTasks,
-                                  pole.distanceFromBaseKm,
-                                  rates,
-                                  pole.estimateOptions
-                                );
-                                const updatedPole: ElectricPole = {
-                                  ...pole,
-                                  tasks: newTasks,
-                                  evnCostBreakdown: newBreakdown,
-                                  maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-                                };
-                                onUpdatePole?.(updatedPole);
+                                updatePoleWithRecalculation(pole, { tasks: newTasks });
                               }}
                               estimateOptions={pole.estimateOptions}
                               onApplyOptions={(options) => {
-                                const estimate = calculateEVNMultiTaskCost(pole.tasks ?? [], pole.distanceFromBaseKm, rates, options);
-                                onUpdatePole?.({ ...pole, estimateOptions: options, evnCostBreakdown: estimate, maintenanceCostVnd: estimate.totalEstimatedCost });
+                                updatePoleWithRecalculation(pole, { estimateOptions: options });
                               }}
                               editable={true}
                             />
@@ -635,19 +587,13 @@ export const PoleLedger: React.FC<PoleLedgerProps> = ({
                     initiallyExpanded={false}
                     tasks={pole.tasks}
                     rates={rates}
+                    voltageLevel={pole.voltageLevel}
                     onUpdateTasks={(newTasks) => {
-                      const newBreakdown = calculateEVNMultiTaskCost(
-                        newTasks,
-                        pole.distanceFromBaseKm,
-                        rates
-                      );
-                      const updatedPole: ElectricPole = {
-                        ...pole,
-                        tasks: newTasks,
-                        evnCostBreakdown: newBreakdown,
-                        maintenanceCostVnd: newBreakdown.totalEstimatedCost,
-                      };
-                      onUpdatePole?.(updatedPole);
+                      updatePoleWithRecalculation(pole, { tasks: newTasks });
+                    }}
+                    estimateOptions={pole.estimateOptions}
+                    onApplyOptions={(options) => {
+                      updatePoleWithRecalculation(pole, { estimateOptions: options });
                     }}
                     editable={true}
                   />

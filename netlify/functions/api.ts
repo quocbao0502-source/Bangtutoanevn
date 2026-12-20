@@ -56,6 +56,21 @@ export default async (req: Request) => {
       }
 
       const cleanBase64 = imageBase64.replace(/^data:image\/[\w.+-]+;base64,/, '');
+      if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(cleanBase64) || !cleanBase64) {
+        return new Response(
+          JSON.stringify({ error: 'Dữ liệu ảnh base64 không hợp lệ.' }),
+          { status: 400, headers: corsHeaders }
+        );
+      }
+
+      // Check decoded byte size (Netlify functions limit / 10 MB cap)
+      const decodedBytes = Math.floor((cleanBase64.length * 3) / 4) - (cleanBase64.endsWith('==') ? 2 : cleanBase64.endsWith('=') ? 1 : 0);
+      if (decodedBytes > 10 * 1024 * 1024) {
+        return new Response(
+          JSON.stringify({ error: 'Ảnh vượt quá giới hạn 10 MB.' }),
+          { status: 413, headers: corsHeaders }
+        );
+      }
 
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
@@ -155,6 +170,20 @@ Hãy trả về kết quả bằng định dạng JSON chuẩn theo Schema.`;
       if (!textOutput) throw new Error('Không nhận được dữ liệu phản hồi từ AI.');
       const parsedData = JSON.parse(textOutput);
 
+      if (
+        !Number.isInteger(parsedData.insulatorCount) ||
+        parsedData.insulatorCount < 0 ||
+        !['balanced', 'offset'].includes(parsedData.crossarmType) ||
+        !['single', 'double', 'steel_tower'].includes(parsedData.poleStructure) ||
+        !['0.4kV', '22kV', '35kV', '110kV'].includes(parsedData.voltageLevelEstimate) ||
+        typeof parsedData.crossarmDescription !== 'string' ||
+        typeof parsedData.conditionAssessment !== 'string' ||
+        !Array.isArray(parsedData.maintenanceRecommendations) ||
+        !parsedData.maintenanceRecommendations.every((v: unknown) => typeof v === 'string')
+      ) {
+        throw new Error('AI trả về dữ liệu không hợp lệ.');
+      }
+
       return new Response(
         JSON.stringify({ success: true, data: parsedData }),
         { status: 200, headers: corsHeaders }
@@ -162,7 +191,7 @@ Hãy trả về kết quả bằng định dạng JSON chuẩn theo Schema.`;
     } catch (err: any) {
       console.error('Error in Netlify function analyze-pole:', err);
       return new Response(
-        JSON.stringify({ error: err.message || 'Lỗi xử lý phân tích AI.' }),
+        JSON.stringify({ error: 'Không thể phân tích ảnh. Kiểm tra cấu hình khóa, tên mô hình hoặc thử lại sau.' }),
         { status: 500, headers: corsHeaders }
       );
     }

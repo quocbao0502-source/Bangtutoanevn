@@ -11,6 +11,7 @@ node_modules/
 
 # Production build outputs
 dist/
+dist-pole/
 dist-ssr/
 *.local
 
