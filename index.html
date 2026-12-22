@@ -2584,7 +2584,7 @@
           </button>
           <div class="badge editable-field" id="appBadgeText" onclick="adminQuickEdit('appBadgeText', 'Nhãn Estimate:')">ESTIMATE</div>
         </div>
-        <div style="font-size: 11px; color: #cbd5e1; margin-top: 3px;" class="editable-field" id="appSubTitleText" onclick="adminQuickEdit('appSubTitleText', 'Phụ đề dự toán:')">DỰ TOÁN THI CÔNG HOTLINE</div>
+        <div style="font-size: 11px; color: #cbd5e1; margin-top: 3px;" class="editable-field" id="appSubTitleText" onclick="adminQuickEdit('appSubTitleText', 'Phụ đề dự toán:')">DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE</div>
       </div>
     </header>
 
@@ -10879,10 +10879,10 @@
           document.getElementById('appLogoSub').innerText = 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG';
         }
         if (d.appBadgeText) document.getElementById('appBadgeText').innerText = d.appBadgeText;
-        if (d.appSubTitleText && d.appSubTitleText !== 'DỰ TOÁN CÔNG TÁC HOTLINE' && d.appSubTitleText !== 'DỰ TOÁN HOTLINE') {
+        if (d.appSubTitleText && d.appSubTitleText !== 'DỰ TOÁN CÔNG TÁC HOTLINE' && d.appSubTitleText !== 'DỰ TOÁN HOTLINE' && d.appSubTitleText !== 'DỰ TOÁN THI CÔNG HOTLINE') {
           document.getElementById('appSubTitleText').innerText = d.appSubTitleText;
         } else {
-          document.getElementById('appSubTitleText').innerText = 'DỰ TOÁN THI CÔNG HOTLINE';
+          document.getElementById('appSubTitleText').innerText = 'DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE';
         }
         if (d.lblCat1) document.getElementById('lblCat1').innerHTML = d.lblCat1;
         if (d.lblCat2) document.getElementById('lblCat2').innerHTML = d.lblCat2;
@@ -10985,7 +10985,7 @@
       document.getElementById('appLogoTitle').innerText = 'XÍ NGHIỆP DỊCH VỤ ĐIỆN LỰC TÂY NINH';
       document.getElementById('appLogoSub').innerText = 'ĐỘI THI CÔNG SỬA CHỮA ĐIỆN NÓNG';
       document.getElementById('appBadgeText').innerText = 'ESTIMATE';
-      document.getElementById('appSubTitleText').innerText = 'DỰ TOÁN THI CÔNG HOTLINE';
+      document.getElementById('appSubTitleText').innerText = 'DỰ TOÁN CHI PHÍ THI CÔNG HOTLINE';
       document.getElementById('lblCat1').innerHTML = 'Bảng định mức đơn giá vật liệu - nhân công - máy thi công công việc';
       document.getElementById('lblCat2').innerHTML = 'Bảng hệ số điều chỉnh công tác (Kđc)';
       document.getElementById('lblCat3').innerHTML = 'Bảng định mức<br>nhiên liệu';
